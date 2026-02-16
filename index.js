@@ -89,6 +89,7 @@ function buildTree(type) {
                 /** @type {string|number} */
                 let v = type.tillSpecial(true);
                 switch(v) {
+                    case 'null': v=0; break;
                     case 'boolean': v=1; break;
                     case 'number': v=2; break;
                     case 'string': v=3; break;
