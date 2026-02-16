@@ -87,7 +87,7 @@ function buildTree(type) {
             default:
                 type.return(1);
                 /** @type {string|number} */
-                let v = type.tillSpecial(false);
+                let v = type.tillSpecial(true);
                 switch(v) {
                     case 'boolean': v=1; break;
                     case 'number': v=2; break;
@@ -157,6 +157,9 @@ function checkTree(tree, value) {
         }
     });
 }
+/**
+ * @type {Map<string, node[]>}
+ */
 const cache = new Map();
 /**
  * 
