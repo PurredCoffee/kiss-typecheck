@@ -3,7 +3,7 @@
 const strReader = require('./stringReader')
 
 /**
- * @typedef {{t:0, v: string|number}|{t: 1, v: string|number}|{t: 2, v: {n: string, v: node[]}[]}|{t: 3|4, v: node[]}|{t: 5, v: node[][]}} node
+ * @typedef {{t:0, v: 2|3, p:[number|null, number|null]}|{t:0, v: string|number}|{t: 1, v: string|number}|{t: 2, v: {n: string, v: node[]}[]}|{t: 3|4, v: node[]}|{t: 5, v: node[][]}} node
  */
 /**
  * 
@@ -88,18 +88,22 @@ function buildTree(type) {
                 type.return(1);
                 /** @type {string|number} */
                 let v = type.tillSpecial(true);
-                switch(v) {
+                let p = undefined;
+                let x = v.split('-');
+                switch(x.splice(0, 1)[0]) {
                     case 'null': v=0; break;
                     case 'boolean': v=1; break;
-                    case 'number': v=2; break;
-                    case 'string': v=3; break;
+                    case 'number': p=x.map(parseFloat); v=2; break;
+                    case 'string': p=x.map(parseFloat); v=3; break;
                     case 'function': v=4; break;
                     case 'object': v=5; break;
                     case 'bigint': v=5; break;
                 }
                 checks.push({
                     t: 0,
-                    v
+                    v,
+                    //@ts-ignore
+                    p
                 });
                 break;
         }
@@ -133,9 +137,15 @@ function checkTree(tree, value) {
                     case 1:
                         return typeof value == 'boolean';
                     case 2:
-                        return typeof value == 'number';
+                        if(typeof value != 'number') return false;
+                        if(v.p[0] && value > v.p[0]) return false;
+                        if(v.p[1] && value < v.p[1]) return false;
+                        return true;
                     case 3:
-                        return typeof value == 'string';
+                        if(typeof value != 'string') return false;
+                        if(v.p[0] && value.length > v.p[0]) return false;
+                        if(v.p[1] && value.length < v.p[1]) return false;
+                        return true;
                     case 4:
                         return typeof value == 'function';
                     case 5:
